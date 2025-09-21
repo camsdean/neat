@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "expo-router";
-import { Text, View, StyleSheet, Button } from "react-native";
+import { Text, View, StyleSheet, Button, TextInput, Alert } from "react-native";
 import { getBaseUrl } from "../api/api.js";
 import axios from "axios";
 
 export default function Index() {
   const [message, setMessage] = useState("");
   const [BASE_URL, setBaseUrl] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -28,6 +30,30 @@ export default function Index() {
     }
   };
 
+  const handleRegister = async () => {
+    try {
+      const response = await fetch(`${BASE_URL}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+
+      // Debug
+    console.log("Response status:", response.status);
+
+    const data = await response.json().catch(() => {
+      throw new Error("Invalid JSON from server");
+    });
+
+    console.log("Response data:", data);
+
+    Alert.alert("Server says:", data.message);
+    } catch (error) {
+      console.error("Fetch error:", error);
+      Alert.alert("Error");
+      }
+    };
+
   return (
     <View
       style={styles.container}
@@ -35,7 +61,21 @@ export default function Index() {
       <Text>Home</Text>
       <Link href="/details">View Details</Link>
       <Text>{message}</Text>
-      <Button title="Get Message" onPress={getMessage} />
+      {/* <Button title="Get Message" onPress={getMessage} /> */}
+      <TextInput
+        style={styles.input}
+        placeholder="Username"
+        value={username}
+        onChangeText={setUsername}
+      />
+      <TextInput
+        style={styles.input}
+        placeholder="Password"
+        secureTextEntry
+        value={password}
+        onChangeText={setPassword}
+      />
+      <Button title="Register" onPress={handleRegister} />
     </View>
   );
 }
@@ -45,5 +85,12 @@ const styles= StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-  }
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    padding: 10,
+    marginBottom: 10,
+    borderRadius: 5,
+  },
 })
