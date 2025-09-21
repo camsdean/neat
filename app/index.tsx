@@ -31,6 +31,11 @@ export default function Index() {
   };
 
   const handleRegister = async () => {
+    if (!BASE_URL) {
+    console.log("No Base URL", BASE_URL)
+    Alert.alert("No Base URL")
+    
+    };
     try {
       const response = await fetch(`${BASE_URL}/register`, {
         method: "POST",
@@ -48,9 +53,10 @@ export default function Index() {
     console.log("Response data:", data);
 
     Alert.alert("Server says:", data.message);
+    window.alert(data.message);
     } catch (error) {
       console.error("Fetch error:", error);
-      Alert.alert("Error");
+      Alert.alert("Error", BASE_URL);
       }
     };
 
@@ -60,6 +66,7 @@ export default function Index() {
     >
       <Text>Home</Text>
       <Link href="/details">View Details</Link>
+      <Button title="Backend Test" onPress={getMessage} />
       <Text>{message}</Text>
       {/* <Button title="Get Message" onPress={getMessage} /> */}
       <TextInput
