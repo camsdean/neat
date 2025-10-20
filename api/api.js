@@ -58,6 +58,7 @@ import * as Network from "@react-native-community/netinfo"
 const LOCAL_IP = "192.168.1.45"; 
 const BLD_IP = "192.168.254.11";
 const PORT = 3000;
+const ipAddress = process.env.EXPO_PUBLIC_IP_ADDRESS;
 
 
 export const getBaseUrl = async () => {
@@ -66,7 +67,7 @@ export const getBaseUrl = async () => {
   if (Platform.OS === "ios") {
     // iOS simulator uses localhost
     Alert.alert("iOS Device Detected")
-    ip = Platform.isPad || Platform.isTVOS ? "localhost" : BLD_IP;
+    ip = Platform.isPad || Platform.isTVOS ? "localhost" : ipAddress;
   } else if (Platform.OS === "android") {
     // Android emulator uses 10.0.2.2
     ip = "10.0.2.2";
