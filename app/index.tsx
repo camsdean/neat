@@ -1,6 +1,7 @@
-import { Link } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Link, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { Button, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Button, StyleSheet, Text, TextInput, View } from "react-native";
 import { getBaseUrl } from "../api/api.js";
 
 export default function Index() {
@@ -8,6 +9,8 @@ export default function Index() {
   const [BASE_URL, setBaseUrl] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+    const router = useRouter();
+
 
   useEffect(() => {
     (async () => {
@@ -15,6 +18,36 @@ export default function Index() {
       setBaseUrl(url);
     })();
   }, []);
+
+  const handleLogin = async () => {
+    if (!username || !password) {
+      Alert.alert("Error", "Please enter both username and password.");
+      return;
+    }
+
+    try {
+      const response = await fetch(`${BASE_URL}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+
+       const data = await response.json();
+
+      if (response.ok) {
+        // Store the token securely
+        await AsyncStorage.setItem("token", data.token);
+
+        Alert.alert("Success", "Login successful!");
+        router.push("/home");
+      } else {
+        Alert.alert("Login failed", data.message || "Invalid credentials");
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      Alert.alert("Error", "Could not connect to server.");
+    }
+  }
 
   // const getMessage = async () => {
   //   if (!BASE_URL) return;
@@ -52,7 +85,7 @@ export default function Index() {
         value={password}
         onChangeText={setPassword}
       />
-      <Button title="Login" />
+      <Button title="Login" onPress={handleLogin}/>
       <Link href="/signup">Register</Link>
     </View>
   );
