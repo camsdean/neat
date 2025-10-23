@@ -189,6 +189,31 @@ app.post("/login", async (req, res) => {
   }
 });
 
+// -------- PROFILE ROUTE --------
+app.get("/profile", async (req, res) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader) return res.status(401).json({ message: "No token provided" });
+
+  const token = authHeader.split(" ")[1];
+
+  try {
+    // Verify token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    // Fetch user info from database
+    const [rows] = await db.query("SELECT id, username FROM users WHERE id = ?", [decoded.id]);
+
+    if (rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json(rows[0]); // return user row
+  } catch (err) {
+    console.error("Profile fetch error:", err);
+    res.status(401).json({ message: "Invalid or expired token" });
+  }
+});
+
 // -------- TEST ROUTE --------
 app.get("/hello", (req, res) => {
   res.json({ message: "Hello from Node.js backend!" });
