@@ -1,97 +1,3 @@
-// require('dotenv').config();
-
-// const express = require("express");
-// const cors = require("cors");
-// const bodyParser = require("body-parser");
-// const bcrypt = require("bcryptjs");
-// const jwt = require("jsonwebtoken");
-// // const mysql = require("mysql2/promise");
-// const mysql = require("mysql2");
-
-// const app = express();
-// app.use(cors())
-// app.use(express.json());
-// app.use(bodyParser.json());
-// const PORT = 3000;
-
-// const db = mysql.createConnection({
-//     host: process.env.MYSQL_HOST,
-//     user: process.env.MYSQL_USER,
-//     password: process.env.MYSQL_PASSWORD,
-//     database: process.env.MYSQL_DB,
-// });
-
-// db.connect(err => {
-//     if (err) {
-//         console.error('DB connect error:', err);
-//         return;
-//     }
-//     console.log('Connected to MySQL');
-// });
-
-// app.post("/register", (req, res) => {
-//     const { username, password } = req.body;
-
-//     if (!username || !password) {
-//         return res.status(400).json({ message: "Username and password required" });
-//     }
-
-//     const sql = "INSERT INTO users (username, password) VALUES (?, ?)";
-//     db.query(sql, [username, password], (err, result) => {
-//         if (err) return res.status(500).json({ message: "Database error" });
-//         res.json({ message: "User registered successfully!" });
-//     });
-// });
-
-// app.post("/login", async (req, res) => {
-//     const { username, password } = req.body;
-
-//     try {
-//     // Check if user exists
-//     const [rows] = await db.query("SELECT * FROM users WHERE username = ?", [username]);
-
-//     if (rows.length === 0) {
-//       return res.status(401).json({ message: "User not found" });
-//     }
-
-//     const user = rows[0];
-
-//         // Compare password with hashed password in DB
-//     const isMatch = await bcrypt.compare(password, user.password);
-//     if (!isMatch) {
-//       return res.status(401).json({ message: "Invalid password" });
-//     }
-
-//     // Create JWT token
-//     const token = jwt.sign(
-//       { id: user.id, username: user.username },
-//       process.env.JWT_SECRET,
-//       { expiresIn: "1h" }
-//     );
-
-//     res.json({ token });
-//   } catch (err) {
-//     console.error("Login error:", err);
-//     res.status(500).json({ message: "Server error" });
-//   }
-// })
-
-// app.get("/hello", (req, res) =>{
-//     res.json({ message: "Hello from Node.js backend!" });
-// });
-
-// app.post("/echo", (req, res) =>{
-//     res.json({youSent: req.body});
-// });
-
-// app.listen(PORT, "0.0.0.0", () => {
-//     console.log(`Server running at http://localhost:${PORT}`);
-// });
-
-// app.listen(3000, () => {
-//     console.log("Server running on port 3000");
-// });
-
 require('dotenv').config();
 const express = require("express");
 const cors = require("cors");
@@ -107,6 +13,7 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(bodyParser.json());
 app.use(express.json());
+const { authenticateToken } = require("./middleware/auth");
 
 // MySQL connection pool
 const db = mysql.createPool({
@@ -127,7 +34,7 @@ db.getConnection()
 // -------- REGISTER ROUTE --------
 app.post("/register", async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const { username, password, pay } = req.body;
 
     if (!username || !password) {
       return res.status(400).json({ message: "Username and password required" });
@@ -143,7 +50,7 @@ app.post("/register", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Insert user
-    await db.query("INSERT INTO users (username, password) VALUES (?, ?)", [username, hashedPassword]);
+    await db.query("INSERT INTO users (username, password, pay) VALUES (?, ?, ?)", [username, hashedPassword]);
     res.json({ message: "User registered successfully!" });
   } catch (err) {
     console.error("Register error:", err);
@@ -201,7 +108,7 @@ app.get("/profile", async (req, res) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     // Fetch user info from database
-    const [rows] = await db.query("SELECT id, username FROM users WHERE id = ?", [decoded.id]);
+    const [rows] = await db.query("SELECT id, username, pay FROM users WHERE id = ?", [decoded.id]);
 
     if (rows.length === 0) {
       return res.status(404).json({ message: "User not found" });
@@ -211,6 +118,30 @@ app.get("/profile", async (req, res) => {
   } catch (err) {
     console.error("Profile fetch error:", err);
     res.status(401).json({ message: "Invalid or expired token" });
+  }
+});
+
+// -------- PAY ROUTE --------
+app.put("/updatePay", authenticateToken, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { pay } = req.body;
+
+    if (pay === undefined) {
+      return res.status(400).json({ message: "Pay value is required" });
+    }
+
+    // Use MySQL query with placeholders
+    const [result] = await db.query("UPDATE users SET pay = ? WHERE id = ?", [pay, userId]);
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json({ message: "Pay updated successfully" });
+  } catch (err) {
+    console.error("Error updating pay:", err);
+    res.status(500).json({ message: "Server error" });
   }
 });
 
