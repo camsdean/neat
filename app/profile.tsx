@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -14,6 +15,8 @@ export default function ProfileScreen() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+
+  const [pay, setPay] = useState(user?.pay || "");
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -41,6 +44,33 @@ export default function ProfileScreen() {
 
     fetchProfile();
   }, []);
+
+  const handleUpdatePay = async () => {
+    try {
+      const BASE_URL = await getBaseUrl();
+      const token = await AsyncStorage.getItem("token");
+
+      const response = await fetch(`${BASE_URL}/updatePay`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ pay }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert("Pay updated successfully!");
+        setUser((prev) => ({ ...prev, pay }));
+      } else {
+        alert("Failed to update pay: " + data.message);
+      }
+    } catch (error) {
+      console.error("Error updating pay:", error);
+    }
+  };
 
   const handleLogout = async () => {
     await AsyncStorage.removeItem("token");
@@ -74,8 +104,24 @@ export default function ProfileScreen() {
           <Text style={styles.label}>User ID:</Text>
           <Text style={styles.value}>{user.id}</Text>
         </View>
+        <View style={styles.infoContainer}>
+          <Text style={styles.label}>Pay Rate:</Text>
+          <Text style={styles.value}>{user.pay}</Text>
+        </View>
+        <View>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter pay rate"
+            keyboardType="numeric"
+            value={pay}
+            onChangeText={setPay}
+          />
+          <TouchableOpacity style={styles.button} onPress={handleUpdatePay}>
+            <Text style={styles.buttonText}>Update Pay</Text>
+          </TouchableOpacity>
+        </View>
 
-        <TouchableOpacity style={styles.button} onPress={handleLogout}>
+        <TouchableOpacity style={styles.logOut} onPress={handleLogout}>
           <Text style={styles.buttonText}>Log Out</Text>
         </TouchableOpacity>
       </View>
@@ -127,6 +173,13 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: 30,
+    backgroundColor: "#681bab",
+    paddingVertical: 12,
+    paddingHorizontal: 30,
+    borderRadius: 10,
+  },
+  logOut: {
+    marginTop: 30,
     backgroundColor: "#ef4444",
     paddingVertical: 12,
     paddingHorizontal: 30,
@@ -156,5 +209,16 @@ const styles = StyleSheet.create({
   errorText: {
     color: "#ef4444",
     fontSize: 16,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: "#ddd",
+    backgroundColor: "#fafafa",
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+    borderRadius: 10,
+    fontSize: 16,
+    color: "#333",
+    marginBottom: 15,
   },
 });
