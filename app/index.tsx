@@ -1,16 +1,21 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Link, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { Alert, Button, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Alert,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from "react-native";
 import { getBaseUrl } from "../api/api.js";
 
 export default function Index() {
-  const [message, setMessage] = useState("");
   const [BASE_URL, setBaseUrl] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-    const router = useRouter();
-
+  const router = useRouter();
 
   useEffect(() => {
     (async () => {
@@ -32,12 +37,10 @@ export default function Index() {
         body: JSON.stringify({ username, password }),
       });
 
-       const data = await response.json();
+      const data = await response.json();
 
       if (response.ok) {
-        // Store the token securely
         await AsyncStorage.setItem("token", data.token);
-
         Alert.alert("Success", "Login successful!");
         router.push("/home");
       } else {
@@ -47,61 +50,111 @@ export default function Index() {
       console.error("Login error:", error);
       Alert.alert("Error", "Could not connect to server.");
     }
-  }
-
-  // const getMessage = async () => {
-  //   if (!BASE_URL) return;
-  //   try {
-  //     const response = await fetch(`${BASE_URL}/hello`);
-  //     const data = await response.json();
-  //     setMessage(BASE_URL + data.message);
-  //   } catch (error) {
-  //     console.error("Fetch error: ", error);
-  //     console.log(BASE_URL);
-  //     setMessage(BASE_URL +"Error connecting to backend");
-  //   }
-  // };
-
+  };
 
   return (
-    <View
-      style={styles.container}
-    >
-      <Text>Login</Text>
-      {/* <Link href="/details">View Details</Link>
-      <Button title="Backend Test" onPress={getMessage} /> */}
-      {/* <Text>{message}</Text> */}
-      {/* <Button title="Get Message" onPress={getMessage} /> */}
-      <TextInput
-        style={styles.input}
-        placeholder="Username"
-        value={username}
-        onChangeText={setUsername}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
-      <Button title="Login" onPress={handleLogin}/>
-      <Link href="/signup">Register</Link>
+    <View style={styles.container}>
+      <View style={styles.card}>
+        <Text style={styles.title}>Welcome Back</Text>
+        <Text style={styles.subtitle}>Please sign in to continue</Text>
+
+        <TextInput
+          style={styles.input}
+          placeholder="Username"
+          placeholderTextColor="#888"
+          value={username}
+          onChangeText={setUsername}
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Password"
+          placeholderTextColor="#888"
+          secureTextEntry
+          value={password}
+          onChangeText={setPassword}
+        />
+
+        <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
+          <Text style={styles.loginText}>Login</Text>
+        </TouchableOpacity>
+
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>Don’t have an account? </Text>
+          <Link href="/signup" style={styles.link}>
+            Register
+          </Link>
+        </View>
+      </View>
     </View>
   );
 }
 
-const styles= StyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#f2f4f7",
     justifyContent: "center",
     alignItems: "center",
+    padding: 20,
+  },
+  card: {
+    backgroundColor: "#fff",
+    width: "100%",
+    maxWidth: 350,
+    borderRadius: 20,
+    padding: 30,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: "700",
+    color: "#222",
+    marginBottom: 6,
+    textAlign: "center",
+  },
+  subtitle: {
+    fontSize: 14,
+    color: "#777",
+    marginBottom: 25,
+    textAlign: "center",
   },
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 5,
+    borderColor: "#ddd",
+    backgroundColor: "#fafafa",
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+    borderRadius: 10,
+    fontSize: 16,
+    color: "#333",
+    marginBottom: 15,
   },
-})
+  loginButton: {
+    backgroundColor: "#681bab",
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: "center",
+    marginTop: 5,
+  },
+  loginText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  footer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginTop: 20,
+  },
+  footerText: {
+    color: "#555",
+  },
+  link: {
+    color: "#681bab",
+    fontWeight: "600",
+  },
+});
