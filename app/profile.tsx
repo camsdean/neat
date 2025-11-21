@@ -3,11 +3,13 @@ import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import { getBaseUrl } from "../api/api.js";
 
@@ -93,6 +95,9 @@ export default function ProfileScreen() {
     );
 
   return (
+    <KeyboardAvoidingView style={{ flex: 1 }}
+    behavior={Platform.OS === "ios" ? "padding" : "height"}
+  >
     <View style={styles.container}>
       <View style={styles.card}>
         <Text style={styles.title}>Your Profile</Text>
@@ -125,7 +130,8 @@ export default function ProfileScreen() {
           <Text style={styles.buttonText}>Log Out</Text>
         </TouchableOpacity>
       </View>
-    </View>
+          </View>
+    </KeyboardAvoidingView>
   );
 }
 

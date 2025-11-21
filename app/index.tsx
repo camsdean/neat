@@ -10,11 +10,15 @@ import {
   View
 } from "react-native";
 import { getBaseUrl } from "../api/api.js";
+import { getCurrentUser } from "../api/auth";
+
 
 export default function Index() {
   const [BASE_URL, setBaseUrl] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
@@ -22,6 +26,17 @@ export default function Index() {
       const url = await getBaseUrl();
       setBaseUrl(url);
     })();
+  }, []);
+
+   useEffect(() => {
+    const checkLogin = async () => {
+      const user = await getCurrentUser();
+      if (user) {
+        router.replace("/home"); // logged in → go to home
+      }
+      setLoading(false);
+    };
+    checkLogin();
   }, []);
 
   const handleLogin = async () => {
